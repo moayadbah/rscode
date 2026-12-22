@@ -16,8 +16,8 @@ permissions:
 jobs:
   build:
     if: github.ref == 'refs/heads/main' || github.ref_type == 'tag'
-    # Fork test build: macos-26 runners were never acquired; macos-15 (arm64) with Xcode 26 selected.
-    runs-on: macos-15
+    # Fork test build: macos-26 and macos-15 arm64 runners were never acquired; Intel pool with Xcode 26 selected.
+    runs-on: macos-15-intel
     timeout-minutes: 180
     strategy:
       matrix:
