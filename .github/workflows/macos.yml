@@ -16,15 +16,24 @@ permissions:
 jobs:
   build:
     if: github.ref == 'refs/heads/main' || github.ref_type == 'tag'
-    runs-on: macos-26
+    # Fork test build: macos-26 runners were never acquired; macos-15 (arm64) with Xcode 26 selected.
+    runs-on: macos-15
     timeout-minutes: 180
     strategy:
       matrix:
-        arch: [arm64, x64]
+        arch: [x64]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Select Xcode 26 and Metal Toolchain
+        run: |
+          ls -d /Applications/Xcode*.app
+          xcode=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          sudo xcode-select --switch "$xcode"
+          xcodebuild -version
+          xcrun metal --version || xcodebuild -downloadComponent MetalToolchain
+          xcrun metal --version
       - uses: ./.github/actions/setup
         with:
           macos-reference: true
